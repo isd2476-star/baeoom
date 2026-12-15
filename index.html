@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>구인 달력</title>
+<style>
+  :root {
+    --bg: #F6F5F0;
+    --surface: #FFFFFF;
+    --surface-2: #EFECE4;
+    --ink: #17191F;
+    --muted: #656D7D;
+    --line: #E3E0D6;
+    --accent: #2254E5;
+    --accent-soft: #EAF0FF;
+    --urgent: #D9432B;
+    --urgent-soft: #FDECE9;
+    --always: #148054;
+    --always-soft: #E6F6EE;
+    --done: #B45309;
+    --done-soft: #FEF3C7;
+    --exam: #6D28D9;
+    --exam-soft: #F2ECFD;
+    --sun: #D9432B;
+    --sat: #2254E5;
+    --shadow: 0 2px 10px rgba(20, 24, 35, 0.05);
+    --radius: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111318;
+      --surface: #1A1D24;
+      --surface-2: #242833;
+      --ink: #F1F3F7;
+      --muted: #98A0B0;
+      --line: #2A2F3B;
+      --accent: #5C88FF;
+      --accent-soft: rgba(92, 136, 255, 0.16);
+      --urgent: #FF6B54;
+      --urgent-soft: rgba(255, 107, 84, 0.16);
+      --always: #34D399;
+      --always-soft: rgba(52, 211, 153, 0.15);
+      --done: #FBBF24;
+      --done-soft: rgba(251, 191, 36, 0.16);
+      --exam: #A78BFA;
+      --exam-soft: rgba(167, 139, 250, 0.18);
+      --sun: #FF6B54;
+      --sat: #6B94FF;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title-wrap p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .btn-add {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(34, 84, 229, 0.25);
+  }
+  .btn-add:active { transform: scale(0.97); }
+
+  /* Layout grid for wide screens */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .main-grid {
+      grid-template-columns: 360px 1fr;
+      align-items: start;
+    }
+    .cal-panel {
+      position: sticky;
+      top: 14px;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* Calendar */
+  .cal-panel {
+    padding: 14px;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-month {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .cal-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:active { background: var(--surface-2); }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .weekdays span:first-child { color: var(--sun); }
+  .weekdays span:last-child { color: var(--sat); }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .day {
+    min-height: 48px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .day:hover { background: var(--surface-2); }
+  .day.empty { cursor: default; pointer-events: none; }
+  .day-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .day.sun .day-num { color: var(--sun); }
+  .day.sat .day-num { color: var(--sat); }
+  .day.today .day-num {
+    background: var(--surface-2);
+    font-weight: 800;
+  }
+  .day.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .day.selected .day-num {
+    background: var(--accent);
+    color: #fff;
+  }
+  .dots {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .dot.urgent { background: var(--urgent); }
+  .dot.done { background: var(--done); }
+  .dot.exam { background: var(--exam); }
+  .dot-count {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--urgent);
+    line-height: 1;
+  }
+
+  .cal-legend {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .clear-date {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  /* Right / List Panel */
+  .list-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* 내 이름 · 지원자 */
+  .me-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .me-bar .me-label { color: var(--muted); font-weight: 700; font-size: 12px; }
+  .me-bar .me-name {
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .me-bar .me-name.empty { color: var(--muted); background: var(--surface-2); }
+  .me-bar .me-spacer { flex: 1; }
+  .me-edit {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .me-edit[hidden] { display: none; }
+  .me-edit input {
+    flex: 1 1 130px;
+    min-width: 0;
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .me-suggest { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
+  .me-suggest button {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .me-hint { width: 100%; font-size: 12px; font-weight: 700; color: var(--urgent); }
+  .applicants-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .applicants-row .ap-lbl { color: var(--muted); font-weight: 700; font-size: 11.5px; }
+  .app-chip {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--always-soft);
+    color: var(--always);
+    white-space: nowrap;
+  }
+  .app-chip.me { box-shadow: inset 0 0 0 1.5px var(--always); }
+  .btn-sm.mine { background: var(--always-soft); border-color: transparent; color: var(--always); }
+
+  /* Job Card */
+  .job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .job-card {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .job-card.is-closed { opacity: 0.6; }
+
+  .job-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 7px;
+    letter-spacing: -0.01em;
+  }
+  .badge.urgent { background: var(--urgent-soft); color: var(--urgent); }
+  .badge.open { background: var(--accent-soft); color: var(--accent); }
+  .badge.always { background: var(--always-soft); color: var(--always); }
+  .badge.done { background: var(--done-soft); color: var(--done); }
+  .badge.exam { background: var(--exam-soft); color: var(--exam); }
+  .badge.closed { background: var(--surface-2); color: var(--muted); }
+
+  .deadline-txt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .job-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .job-subject {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .job-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 9px 11px;
+    border-radius: 10px;
+  }
+  .meta-row {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .meta-lbl {
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 54px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .job-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 4px;
+    flex-wrap: wrap;
+  }
+  .act-left, .act-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-sm {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-sm.link {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+  }
+  .btn-sm.danger {
+    color: var(--urgent);
+    border-color: var(--urgent-soft);
+  }
+  .btn-sm.danger.confirming {
+    background: var(--urgent);
+    color: #fff;
+    border-color: var(--urgent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Modal / Bottom Sheet Form */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 18, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 20px; }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+  }
+  @media (min-width: 640px) {
+    .modal { border-radius: 20px; padding: 20px; }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
+  .modal-foot {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn-cancel {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-save {
+    flex: 2;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* Notice Banner */
+  .notice-banner {
+    background: var(--accent-soft);
+    border: 1px solid rgba(34, 84, 229, 0.22);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .notice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .notice-link-btn {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    background: var(--surface);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 84, 229, 0.25);
+  }
+  .notice-url {
+    margin-top: 6px;
+    padding: 6px 9px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    word-break: break-all;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-wrap">
+      <h1>📅 구인 달력</h1>
+      <p id="syncSubtitle">컴퓨터 · AI · 전산회계 강사 모집</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" class="btn-sm" id="btnSyncSheet" title="구글 시트에서 최신 공고 불러오기">🔄 시트 동기화</button>
+      <a class="btn-sm link" href="prompt:구인 달력 미니앱에서 변경한 내용을 구글 시트에도 반영해 주세요.">시트에 반영 ↗</a>
+      <button class="btn-add" id="btnOpenAdd">+ 공고 추가</button>
+    </div>
+  </header>
+
+  <section class="me-bar" aria-label="내 이름">
+    <span class="me-label">내 이름</span>
+    <span class="me-name empty" id="meNameText">아직 없음</span>
+    <span class="me-spacer"></span>
+    <button type="button" class="btn-sm" id="btnChangeName">이름 등록</button>
+    <div class="me-edit" id="meEdit" hidden>
+      <input type="text" id="meInput" maxlength="20" placeholder="이름 (예: 이선길)" autocomplete="off">
+      <button type="button" class="btn-sm" id="btnSaveName">저장</button>
+      <button type="button" class="btn-sm" id="btnCancelName">취소</button>
+      <div class="me-suggest" id="meSuggest"></div>
+    </div>
+    <div class="me-hint" id="meHint" style="display:none;"></div>
+  </section>
+
+  <section class="notice-banner" aria-label="공동 편집 공지">
+    <div class="notice-head">
+      <span>📢 구글 시트 공동 편집 안내</span>
+      <a class="notice-link-btn" href="https://docs.google.com/spreadsheets/d/1LaczbVFmnR9sHZTVX0VdZYv41JiR384Zc80ze-pXa9Y/edit">구글 시트 열기 ↗</a>
+    </div>
+    <div>초대된 분(pook1226 · wjddbsdn82)은 아래 시트 주소에서도 직접 추가·수정할 수 있어요.</div>
+    <div class="notice-url">https://docs.google.com/spreadsheets/d/1LaczbVFmnR9sHZTVX0VdZYv41JiR384Zc80ze-pXa9Y/edit</div>
+  </section>
+
+  <div class="main-grid">
+    <section class="card cal-panel">
+      <div class="cal-head">
+        <span class="cal-month" id="calTitle">2026년 12월</span>
+        <div class="cal-nav">
+          <button class="icon-btn" id="btnPrevMonth" aria-label="이전 달">‹</button>
+          <button class="icon-btn" id="btnToday" aria-label="이번 달" style="width:auto;padding:0 10px;font-size:12px;">오늘</button>
+          <button class="icon-btn" id="btnNextMonth" aria-label="다음 달">›</button>
+        </div>
+      </div>
+      <div class="weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="days" id="calDays"></div>
+      <div class="cal-legend">
+        <span id="selectedDateLabel">날짜를 누르면 해당 마감 공고만 보여요</span>
+        <button class="clear-date" id="btnClearDate" style="display:none;">전체 보기</button>
+      </div>
+    </section>
+
+    <section class="list-panel">
+      <div class="controls">
+        <div class="tabs" id="filterTabs">
+          <button class="tab active" data-filter="all">전체</button>
+          <button class="tab" data-filter="exam">시험·소집</button>
+          <button class="tab" data-filter="2026-12">12월 마감</button>
+          <button class="tab" data-filter="2027-01">1월 마감</button>
+          <button class="tab" data-filter="always">상시</button>
+          <button class="tab" data-filter="applied">지원완료</button>
+        </div>
+        <div class="search-wrap">
+          <input type="search" class="search-input" id="searchInput" placeholder="기관명, 지역, 과목 검색...">
+        </div>
+      </div>
+
+      <div class="job-list" id="jobList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">새 공고 추가</h2>
+      <button class="icon-btn" id="btnCloseModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="jobForm" class="form-grid">
+      <input type="hidden" id="fId">
+      <div class="field">
+        <label for="fOrg">기관명 *</label>
+        <input type="text" id="fOrg" required placeholder="예: 군포시청(AI스마트정보과)">
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="fRegion">지역</label>
+          <input type="text" id="fRegion" placeholder="예: 안양 동안구">
+        </div>
+        <div class="field">
+          <label for="fStatus">상태</label>
+          <select id="fStatus">
+            <option value="모집중">모집중</option>
+            <option value="상시모집">상시모집</option>
+            <option value="지원완료">지원완료</option>
+            <option value="마감">마감</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fSubject">과목 / 분야 *</label>
+        <input type="text" id="fSubject" required placeholder="예: 컴퓨터·AI 기초교육">
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label for="fDate">마감일 (상시면 비움)</label>
+          <input type="date" id="fDate">
+        </div>
+        <div class="field">
+          <label for="fTime">마감 시각</label>
+          <input type="text" id="fTime" placeholder="예: 18:00">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fPay">급여 / 수당</label>
+        <input type="text" id="fPay" placeholder="예: 시간당 40,000원">
+      </div>
+      <div class="field">
+        <label for="fApply">접수 방법</label>
+        <input type="text" id="fApply" placeholder="예: 이메일(abc@korea.kr) / 방문">
+      </div>
+      <div class="field">
+        <label for="fUrl">원문 링크</label>
+        <input type="url" id="fUrl" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label for="fNote">비고 / 메모</label>
+        <input type="text" id="fNote" placeholder="예: 월·수 오후, PDF 1개 제출">
+      </div>
+      <div class="field">
+        <label for="fApplicants">지원자 (쉼표로 구분)</label>
+        <input type="text" id="fApplicants" placeholder="예: 이선길, 박정민">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel" id="btnCancelModal">취소</button>
+        <button type="submit" class="btn-save">저장하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  var initJobs = [{"id": "6", "org": "군포시청 (AI스마트정보과)", "region": "군포시", "status": "지원완료", "subject": "AI·디지털 정보화교육 강사", "date": "2026-12-16", "time": "18:00", "pay": "시간당 40,000원", "apply": "이메일 hwan7862@korea.kr (PDF 1개)", "url": "https://www.gunpo.go.kr/www/selectEminwonView.do?key=3899&notAncmtSeCd=05&not_ancmt_mgt_no=46304", "note": "공고 제2026-1794호", "applicants": ["이선길", "정윤우"], "fromSheet": true, "excluded": []}, {"id": "8", "org": "화성시미디어센터", "region": "화성시", "status": "모집중", "subject": "미디어 AI·SW 강사풀", "date": "2027-01-04", "time": "23:59", "pay": "운영규칙 기준", "apply": "이메일 media1@hcf.or.kr", "url": "https://media.hcf.or.kr/_bbsplus/view.asp?mnuflag=&code=tbl_community_notice&bd_gubn=all&no=469", "note": "강사풀 등재", "applicants": [], "fromSheet": true, "excluded": []}, {"id": "11", "org": "안양여성인력개발센터", "region": "안양 동안구", "status": "상시모집", "subject": "전산세무회계·직업훈련교사·NCS", "date": "", "time": "", "pay": "시급 ~25,000원", "apply": "잡코리아 / 이메일", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50527289", "note": "1년 계약직", "applicants": [], "fromSheet": true, "excluded": []}, {"id": "13", "org": "수원여성인력개발센터", "region": "수원시", "status": "상시모집", "subject": "사무OA·IT·생성형 AI 강사풀", "date": "", "time": "", "pay": "협의", "apply": "이메일 hisuwon1919@hanmail.net", "url": "https://vocationplus.com/sub/sub_0404.php", "note": "인력풀 등록", "applicants": [], "fromSheet": true, "excluded": []}, {"id": "21", "org": "화성시 효행구청", "region": "화성시 효행구", "status": "모집중", "subject": "2027 구민정보화교육 강사 (2명)", "date": "2026-12-23", "time": "", "pay": "", "apply": "방문 / 이메일 kong0@korea.kr (031-5189-7519)", "url": "https://www.hscity.go.kr/www/gosi/BD_selectEmploymentDetail.do?q_notAncmtMgtNo=153079&q_notAncmtSeCode=05", "note": "", "applicants": [], "fromSheet": true, "excluded": []}, {"id": "22", "org": "더휴먼컴퓨터아트아카데미", "region": "수원 팔달구", "status": "모집중", "subject": "AI-POT·컴활1·2급·ITQ 강사", "date": "2027-01-03", "time": "", "pay": "", "apply": "사람인 (031-252-7277)", "url": "https://www.saramin.co.kr/zf_user/jobs/view?rec_idx=55643386", "note": "경력 1년↑", "applicants": [], "fromSheet": true, "excluded": []}, {"id": "27", "org": "왕곡초", "region": "의왕시", "status": "모집중", "subject": "돌봄교실 컴퓨터 / 방과후 컴퓨터코딩", "date": "2026-12-18", "time": "10:00", "pay": "돌봄 40분당 40,000원(2차시) / 방과후 회당 6,800원×인원", "apply": "이메일 wk2156@korea.kr / 031-459-2154(내선 704)", "url": "https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68767", "note": "돌봄 월 12:50~14:10·방과후 수 13:20~16:10, 2차 면접 12/23 09:30~", "applicants": [], "fromSheet": true, "excluded": []}, {"id": "29", "org": "영통초", "region": "수원 영통동", "status": "모집중", "subject": "돌봄 겨울방학 + 2027 특기적성 컴퓨터(수)", "date": "2026-12-17", "time": "11:00", "pay": "40,000원/50분", "apply": "방문·이메일 (문의 070-5147-2500)", "url": "https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68741", "note": "기존 방과후 프로그램(12/16 마감, sn=68591)과 별개", "applicants": ["이선길"], "fromSheet": true, "excluded": []}, {"id": "cal_1", "org": "근명고", "region": "", "status": "모집중", "subject": "소집일", "date": "2026-12-23", "time": "14:00", "pay": "", "apply": "", "url": "", "note": "", "kind": "소집"}, {"id": "cal_2", "kind": "소집", "org": "평촌경영고", "region": "", "status": "모집중", "subject": "소집일", "date": "2026-12-23", "time": "14:00", "pay": "", "apply": "", "url": "", "note": ""}, {"id": "cal_3", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2701회 (초급·중급·고급)", "date": "2027-01-23", "time": "", "pay": "", "apply": "접수 2026-12-14 ~ 2026-12-23", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-02-19 · 2701회부터 「정보통신AI상식」 개편 시행"}, {"id": "cal_4", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2722회 (초급·중급·고급)", "date": "2027-02-14", "time": "", "pay": "", "apply": "접수 2027-01-04 ~ 2027-01-13", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-03-05 · 지역본부로 시험진행 여부 확인 후 접수 (전 지역 시행 아님)"}, {"id": "cal_5", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2702회 (초급·중급·고급)", "date": "2027-02-27", "time": "", "pay": "", "apply": "접수 2027-01-11 ~ 2027-01-20", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-03-19"}, {"id": "cal_6", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2703회 (초급·중급·고급)", "date": "2027-03-27", "time": "", "pay": "", "apply": "접수 2027-02-15 ~ 2027-02-24", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-04-16"}, {"id": "cal_7", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2704회 (초급·중급·고급)", "date": "2027-04-24", "time": "", "pay": "", "apply": "접수 2027-03-15 ~ 2027-03-24", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-05-14"}, {"id": "cal_8", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2705회 (초급·중급·고급)", "date": "2027-05-22", "time": "", "pay": "", "apply": "접수 2027-04-12 ~ 2027-04-21", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-06-11"}, {"id": "cal_9", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2706회 (초급·중급·고급)", "date": "2027-06-26", "time": "", "pay": "", "apply": "접수 2027-05-10 ~ 2027-05-19", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-07-16"}, {"id": "cal_10", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2707회 (초급·중급·고급)", "date": "2027-07-24", "time": "", "pay": "", "apply": "접수 2027-06-07 ~ 2027-06-16", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-08-13"}, {"id": "cal_11", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2728회 (초급·중급·고급)", "date": "2027-08-21", "time": "", "pay": "", "apply": "접수 2027-07-05 ~ 2027-07-14", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-09-10 · 지역본부로 시험진행 여부 확인 후 접수 (전 지역 시행 아님)"}, {"id": "cal_12", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2708회 (초급·중급·고급)", "date": "2027-08-28", "time": "", "pay": "", "apply": "접수 2027-07-12 ~ 2027-07-21", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-09-24"}, {"id": "cal_13", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2709회 (초급·중급·고급)", "date": "2027-09-25", "time": "", "pay": "", "apply": "접수 2027-08-09 ~ 2027-08-18", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-10-15"}, {"id": "cal_14", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2710회 (초급·중급·고급)", "date": "2027-10-23", "time": "", "pay": "", "apply": "접수 2027-09-20 ~ 2027-09-29", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-11-12"}, {"id": "cal_15", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2711회 (초급·중급·고급)", "date": "2027-11-27", "time": "", "pay": "", "apply": "접수 2027-10-11 ~ 2027-10-20", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2027-12-17"}, {"id": "cal_16", "kind": "시험", "org": "한국정보통신진흥협회", "region": "", "status": "모집중", "subject": "DIAT 2712회 (초급·중급·고급)", "date": "2027-12-18", "time": "", "pay": "", "apply": "접수 2027-11-08 ~ 2027-11-17", "url": "https://www.ihd.or.kr/noticeview.do?board_no=6144", "note": "합격발표 2028-01-07"}, {"id": "cal_17", "kind": "시험", "org": "국사편찬위원회", "region": "", "status": "모집중", "subject": "한국사능력검정시험 82회 · 심화", "date": "2027-02-13", "time": "", "pay": "", "apply": "접수 2027-01-12 10:00 ~ 2027-01-19 17:00", "url": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163", "note": "취소좌석 접수 2027-01-26~2027-01-29"}, {"id": "cal_18", "kind": "시험", "org": "국사편찬위원회", "region": "", "status": "모집중", "subject": "한국사능력검정시험 83회 · 기본·심화", "date": "2027-05-23", "time": "", "pay": "", "apply": "접수 2027-04-20 10:00 ~ 2027-04-27 17:00", "url": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163", "note": "취소좌석 접수 2027-05-04~2027-05-07"}, {"id": "cal_19", "kind": "시험", "org": "국사편찬위원회", "region": "", "status": "모집중", "subject": "한국사능력검정시험 84회 · 기본·심화", "date": "2027-08-07", "time": "", "pay": "", "apply": "접수 2027-07-06 10:00 ~ 2027-07-13 17:00", "url": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163", "note": "취소좌석 접수 2027-07-20~2027-07-23"}, {"id": "cal_20", "kind": "시험", "org": "국사편찬위원회", "region": "", "status": "모집중", "subject": "한국사능력검정시험 85회 · 심화", "date": "2027-10-16", "time": "", "pay": "", "apply": "접수 2027-09-06 10:00 ~ 2027-09-13 17:00", "url": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163", "note": "취소좌석 접수 2027-09-28~2027-10-01"}, {"id": "cal_21", "kind": "시험", "org": "국사편찬위원회", "region": "", "status": "모집중", "subject": "한국사능력검정시험 86회 · 심화", "date": "2027-11-27", "time": "", "pay": "", "apply": "접수 2027-11-02 10:00 ~ 2027-11-09 17:00", "url": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163", "note": "취소좌석 접수 2027-11-10 13:00~2027-11-12 17:00"}, {"id": "cal_22", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-01-02", "time": "", "pay": "", "apply": "접수 2026-12-01 ~ 2026-12-26", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-01-16"}, {"id": "cal_23", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-01-16", "time": "", "pay": "", "apply": "접수 2026-12-01 ~ 2027-01-09", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-01-30"}, {"id": "cal_24", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-02-20", "time": "", "pay": "", "apply": "접수 2026-12-01 ~ 2027-02-13", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-03-06"}, {"id": "cal_25", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-03-06", "time": "", "pay": "", "apply": "접수 2027-02-01 ~ 2027-02-27", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-03-20"}, {"id": "cal_26", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-03-20", "time": "", "pay": "", "apply": "접수 2027-02-01 ~ 2027-03-13", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-04-03"}, {"id": "cal_27", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-04-03", "time": "", "pay": "", "apply": "접수 2027-02-01 ~ 2027-03-27", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-04-17"}, {"id": "cal_28", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-04-17", "time": "", "pay": "", "apply": "접수 2027-02-01 ~ 2027-04-10", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-05-01"}, {"id": "cal_29", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-05-01", "time": "", "pay": "", "apply": "접수 2027-04-01 ~ 2027-04-24", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-05-15"}, {"id": "cal_30", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-05-15", "time": "", "pay": "", "apply": "접수 2027-04-01 ~ 2027-05-08", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-05-29"}, {"id": "cal_31", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-06-05", "time": "", "pay": "", "apply": "접수 2027-04-01 ~ 2027-05-29", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-06-19"}, {"id": "cal_32", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-06-19", "time": "", "pay": "", "apply": "접수 2027-04-01 ~ 2027-06-12", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-07-03"}, {"id": "cal_33", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-07-03", "time": "", "pay": "", "apply": "접수 2027-06-01 ~ 2027-06-26", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-07-17"}, {"id": "cal_34", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-07-17", "time": "", "pay": "", "apply": "접수 2027-06-01 ~ 2027-07-10", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-07-31"}, {"id": "cal_35", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-08-07", "time": "", "pay": "", "apply": "접수 2027-06-01 ~ 2027-07-31", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-08-21"}, {"id": "cal_36", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-08-21", "time": "", "pay": "", "apply": "접수 2027-06-01 ~ 2027-08-14", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-09-04"}, {"id": "cal_37", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-09-04", "time": "", "pay": "", "apply": "접수 2027-08-01 ~ 2027-08-28", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-09-18"}, {"id": "cal_38", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-10-02", "time": "", "pay": "", "apply": "접수 2027-08-01 ~ 2027-09-25", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-10-16"}, {"id": "cal_39", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-10-16", "time": "", "pay": "", "apply": "접수 2027-08-01 ~ 2027-10-09", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-10-30"}, {"id": "cal_40", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-11-06", "time": "", "pay": "", "apply": "접수 2027-10-01 ~ 2027-10-30", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-11-20"}, {"id": "cal_41", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-11-20", "time": "", "pay": "", "apply": "접수 2027-10-01 ~ 2027-11-13", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-12-04"}, {"id": "cal_42", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-12-04", "time": "", "pay": "", "apply": "접수 2027-10-01 ~ 2027-11-27", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2027-12-18"}, {"id": "cal_43", "kind": "시험", "org": "한국창의인성교육연구원", "region": "", "status": "모집중", "subject": "e-Test Professionals 정기시험", "date": "2027-12-18", "time": "", "pay": "", "apply": "접수 2027-10-01 ~ 2027-12-11", "url": "https://www.e-test.co.kr/notice.do", "note": "합격발표 2028-01-01"}];
+  var initRoster = ["이선길", "정윤우", "하지우"];
+  var initDeleted = ["u:https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68664", "u:https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55679413", "u:https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68884", "u:https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68669", "u:https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55796710", "u:https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68881", "u:https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68675", "u:https://www.goe.go.kr/recruit/ad/func/pb/hnfpPbancInfoView.do?mi=10502&pbancSn=68730"];
+  window.initialData = { jobs: initJobs, sync_status: "standalone" };
+  try {
+    localStorage.setItem("_jc_test", "1");
+    localStorage.removeItem("_jc_test");
+  } catch(e) {
+    var _mem = {};
+    try {
+      Object.defineProperty(window, "localStorage", {
+        value: {
+          get length(){ return Object.keys(_mem).length; },
+          key: function(i){ return Object.keys(_mem)[i] || null; },
+          getItem: function(k){ return Object.prototype.hasOwnProperty.call(_mem, k) ? _mem[k] : null; },
+          setItem: function(k, v){ _mem[k] = String(v); },
+          removeItem: function(k){ delete _mem[k]; }
+        }
+      });
+    } catch(_) {}
+  }
+  try {
+    if (!localStorage.getItem("jc_standalone_v2")) {
+      localStorage.setItem("js_roster", JSON.stringify(initRoster));
+      localStorage.setItem("jc_deleted", JSON.stringify(initDeleted));
+      localStorage.setItem("jc_standalone_v2", "1");
+    }
+  } catch(e) {}
+})();
+</script>
+<script>
+(function() {
+  const PREFIX = "job_";
+  let viewYear = 2026;
+  let viewMonth = 12; // 1-12
+  let selectedDate = null; // "YYYY-MM-DD" or null
+  let activeFilter = "all";
+  let searchQuery = "";
+  let confirmDeleteId = null;
+  let sheetJobs = (window.initialData && Array.isArray(window.initialData.jobs)) ? window.initialData.jobs : [];
+  let syncStatus = (window.initialData && window.initialData.sync_status) ? window.initialData.sync_status : "";
+  let snapshotAt = "";
+
+  const ME_KEY = "jc_me";           // 이 기기에서 고른 내 이름 (sessionStorage)
+  const ROSTER_KEY = "js_roster";   // 함께 쓰는 사람들 이름 목록 (localStorage · 모두 공유)
+  const SNAP_KEY = "jc_sheet_snapshot"; // 마지막으로 불러온 시트 공고 목록 (localStorage · 모두 공유)
+  const DEL_KEY = "jc_deleted";     // 미니앱에서 삭제한 공고 키 목록 (localStorage · 모두 공유)
+
+  function itemMatchKey(it) {
+    const u = normUrl(it && it.url);
+    return u ? "u:" + u : "k:" + ((it && it.org) || "").trim() + "::" + ((it && it.subject) || "").trim();
+  }
+
+  function getDeletedKeys() {
+    try {
+      const raw = localStorage.getItem(DEL_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function addDeletedKey(it) {
+    const k = itemMatchKey(it);
+    const arr = getDeletedKeys();
+    if (arr.indexOf(k) === -1) {
+      arr.push(k);
+      try { localStorage.setItem(DEL_KEY, JSON.stringify(arr)); } catch (_) {}
+    }
+  }
+
+  function clearDeletedKey(it) {
+    const k = itemMatchKey(it);
+    const arr = getDeletedKeys().filter(x => x !== k);
+    try { localStorage.setItem(DEL_KEY, JSON.stringify(arr)); } catch (_) {}
+  }
+
+  function readSnapshot() {
+    try {
+      const raw = localStorage.getItem(SNAP_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (o && Array.isArray(o.jobs) && o.jobs.length) return o;
+    } catch (_) {}
+    return null;
+  }
+
+  function saveSnapshot(jobs) {
+    // 시트 목록이 바뀰을 때만 저장합니다 (저장되면 열려 있는 화면이 한 번 새로고칩니다).
+    try {
+      if (!Array.isArray(jobs) || jobs.length === 0) return;
+      const prevRaw = localStorage.getItem(SNAP_KEY);
+      if (prevRaw) {
+        try {
+          const prev = JSON.parse(prevRaw);
+          if (prev && JSON.stringify(prev.jobs) === JSON.stringify(jobs)) {
+            snapshotAt = prev.at || snapshotAt;
+            return;
+          }
+        } catch (_) {}
+      }
+      const now = new Date();
+      const at = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      localStorage.setItem(SNAP_KEY, JSON.stringify({ jobs: jobs, at: at }));
+      snapshotAt = at;
+    } catch (_) {}
+  }
+
+  if (!sheetJobs.length) {
+    const snap = readSnapshot();
+    if (snap) {
+      sheetJobs = snap.jobs;
+      snapshotAt = snap.at || "";
+    }
+  } else {
+    saveSnapshot(sheetJobs);
+  }
+
+  function normApps(v) {
+    // 다른 사람이 쓴 값이 들어올 수 있으니 문자열로 다듬어 배열로 만든다.
+    if (Array.isArray(v)) {
+      return v.map(function (s) { return String(s == null ? "" : s).trim(); }).filter(Boolean);
+    }
+    if (typeof v === "string") {
+      return v.split(/[,，\/]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    return [];
+  }
+
+  function unionApps(a, b) {
+    const out = [];
+    normApps(a).concat(normApps(b)).forEach(function (n) {
+      if (out.indexOf(n) === -1) out.push(n);
+    });
+    return out;
+  }
+
+  function applicantsOf(job) {
+    const list = normApps(job && job.applicants);
+    const ex = normApps(job && job.excluded);
+    return list.filter(function (n) { return ex.indexOf(n) === -1; });
+  }
+
+  function getMyName() {
+    try { return String(sessionStorage.getItem(ME_KEY) || "").trim(); } catch (_) { return ""; }
+  }
+
+  function setMyName(name) {
+    try { sessionStorage.setItem(ME_KEY, name); } catch (_) {}
+    if (myUid) {
+      try { localStorage.setItem("jc_me_" + myUid, name); } catch (_) {}
+    }
+    addToRoster(name);
+  }
+
+  let myUid = "";
+  let uidPromise = null;
+
+  function ensureUid() {
+    // 앱이 붙여 주는 사람 식별자(한 사람마다 늘 같음)로 내 이름을 기억한다.
+    if (myUid) return Promise.resolve(myUid);
+    if (!uidPromise) {
+      uidPromise = new Promise(function (resolve) {
+        try {
+          fetch("api/whoami").then(function (r) {
+            return r.ok ? r.json() : {};
+          }).then(function (d) {
+            myUid = String((d && d.user) || "");
+            resolve(myUid);
+          }).catch(function () { resolve(""); });
+        } catch (_) { resolve(""); }
+      });
+    }
+    return uidPromise;
+  }
+
+  function restoreMyName() {
+    if (getMyName()) return;
+    ensureUid().then(function (uid) {
+      if (!uid || getMyName()) return;
+      let saved = "";
+      try { saved = String(localStorage.getItem("jc_me_" + uid) || "").trim(); } catch (_) {}
+      if (!saved) return;
+      try { sessionStorage.setItem(ME_KEY, saved); } catch (_) {}
+      renderMeBar();
+      render();
+    });
+  }
+
+  function getRoster() {
+    try {
+      const raw = localStorage.getItem(ROSTER_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.map(function (s) { return String(s == null ? "" : s).trim(); }).filter(Boolean) : [];
+    } catch (_) { return []; }
+  }
+
+  function addToRoster(name) {
+    const n = String(name || "").trim();
+    if (!n) return;
+    const roster = getRoster();
+    if (roster.indexOf(n) === -1) {
+      roster.push(n);
+      try { localStorage.setItem(ROSTER_KEY, JSON.stringify(roster)); } catch (_) {}
+    }
+  }
+
+  function updateSyncSubtitle(customText) {
+    const el = document.getElementById("syncSubtitle");
+    if (!el) return;
+    if (customText) {
+      el.textContent = customText;
+      return;
+    }
+    if (syncStatus === "needs_consent") {
+      if (sheetJobs.length > 0) {
+        el.textContent = `마지막으로 불러온 시트 목록 ${sheetJobs.length}건` + (snapshotAt ? ` (${snapshotAt} 기준)` : "");
+      } else {
+        el.textContent = "구글 드라이브 연결 동의 후 시트와 자동 연동됩니다";
+      }
+    } else if (sheetJobs.length > 0) {
+      el.textContent = `구글 시트 연동 · ${sheetJobs.length}건 불러옴`;
+    } else {
+      el.textContent = "컴퓨터 · AI · 전산회계 강사 모집";
+    }
+  }
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function normUrl(u) {
+    return String(u || "").trim().replace(/\/+$/, "");
+  }
+
+  function loadJobs() {
+    const localItems = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.org) {
+            localItems.push({ ...obj, id: obj.id || k.slice(PREFIX.length), applicants: normApps(obj.applicants), excluded: normApps(obj.excluded) });
+          }
+        } catch (_) {}
+      }
+    }
+
+    const byUrl = new Map();
+    const byKey = new Map();
+    localItems.forEach(item => {
+      const u = normUrl(item.url);
+      if (u) byUrl.set(u, item);
+      byKey.set(`${(item.org || "").trim()}::${(item.subject || "").trim()}`, item);
+    });
+
+    const merged = [];
+    const usedLocalIds = new Set();
+    const deletedSet = new Set(getDeletedKeys());
+
+    sheetJobs.forEach(sj => {
+      if (deletedSet.has(itemMatchKey(sj))) return;
+      const u = normUrl(sj.url);
+      const k = `${(sj.org || "").trim()}::${(sj.subject || "").trim()}`;
+      const match = (u && byUrl.get(u)) || byKey.get(k);
+      if (match) {
+        usedLocalIds.add(match.id);
+        merged.push({
+          ...sj,
+          id: match.id,
+          status: match.status === "지원완료" ? "지원완료" : (sj.status || match.status),
+          applicants: unionApps(sj.applicants, match.applicants),
+          excluded: normApps(match.excluded)
+        });
+      } else {
+        merged.push({ ...sj, applicants: normApps(sj.applicants), excluded: [] });
+      }
+    });
+
+    localItems.forEach(item => {
+      if (!usedLocalIds.has(item.id)) {
+        merged.push(item);
+      }
+    });
+
+    merged.sort((a, b) => {
+      const da = a.date ? a.date + " " + (a.time || "23:59") : "9999-12-31";
+      const db = b.date ? b.date + " " + (b.time || "23:59") : "9999-12-31";
+      return da.localeCompare(db);
+    });
+    return merged;
+  }
+
+  function dDayInfo(job) {
+    if (job.status === "지원완료") return { text: "지원완료", cls: "done" };
+    if (job.status === "마감") return { text: "마감", cls: "closed" };
+    if (!job.date || job.status === "상시모집") return { text: "상시", cls: "always" };
+
+    const t = new Date(todayStr() + "T00:00:00");
+    const d = new Date(job.date + "T00:00:00");
+    const diff = Math.round((d - t) / 86400000);
+    if (diff < 0) return { text: "기한지남", cls: "closed" };
+    if (diff === 0) return { text: "D-Day", cls: "urgent" };
+    if (diff <= 2) return { text: `D-${diff}`, cls: "urgent" };
+    return { text: `D-${diff}`, cls: "open" };
+  }
+
+  function formatDeadline(job) {
+    if (!job.date) return "상시 모집";
+    const [y, m, d] = job.date.split("-");
+    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+    const w = ["일", "월", "화", "수", "목", "금", "토"][dt.getDay()];
+    return `${Number(m)}.${Number(d)}(${w})${job.time ? " " + job.time : ""}`;
+  }
+
+  function renderCalendar(jobs) {
+    document.getElementById("calTitle").textContent = `${viewYear}년 ${viewMonth}월`;
+    const grid = document.getElementById("calDays");
+    grid.innerHTML = "";
+
+    const firstDay = new Date(viewYear, viewMonth - 1, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+    const today = todayStr();
+
+    const byDate = {};
+    jobs.forEach(j => {
+      if (j.date) {
+        if (!byDate[j.date]) byDate[j.date] = [];
+        byDate[j.date].push(j);
+      }
+    });
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day empty";
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${viewYear}-${String(viewMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dow = (firstDay + d - 1) % 7;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day";
+      if (dow === 0) btn.classList.add("sun");
+      if (dow === 6) btn.classList.add("sat");
+      if (dateStr === today) btn.classList.add("today");
+      if (dateStr === selectedDate) btn.classList.add("selected");
+
+      const num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = d;
+      btn.appendChild(num);
+
+      const dayJobs = byDate[dateStr] || [];
+      if (dayJobs.length > 0) {
+        const dots = document.createElement("div");
+        dots.className = "dots";
+        dayJobs.slice(0, 3).forEach(j => {
+          const dot = document.createElement("span");
+          const info = dDayInfo(j);
+          dot.className = "dot" + (info.cls === "urgent" ? " urgent" : info.cls === "done" ? " done" : (j.kind ? " exam" : ""));
+          dots.appendChild(dot);
+        });
+        if (dayJobs.length > 3) {
+          const cnt = document.createElement("span");
+          cnt.className = "dot-count";
+          cnt.textContent = `+${dayJobs.length - 3}`;
+          dots.appendChild(cnt);
+        }
+        btn.appendChild(dots);
+      }
+
+      btn.addEventListener("click", () => {
+        selectedDate = (selectedDate === dateStr) ? null : dateStr;
+        render();
+      });
+
+      grid.appendChild(btn);
+    }
+
+    const lbl = document.getElementById("selectedDateLabel");
+    const clr = document.getElementById("btnClearDate");
+    if (selectedDate) {
+      const [y, m, d] = selectedDate.split("-");
+      lbl.textContent = `${Number(m)}월 ${Number(d)}일 마감 공고만 보는 중`;
+      clr.style.display = "inline";
+    } else {
+      lbl.textContent = "날짜를 누르면 해당 마감 공고만 보여요";
+      clr.style.display = "none";
+    }
+  }
+
+  function renderList(jobs) {
+    const listEl = document.getElementById("jobList");
+    listEl.innerHTML = "";
+
+    const filtered = jobs.filter(j => {
+      if (selectedDate && j.date !== selectedDate) return false;
+      if (!selectedDate) {
+        if (activeFilter === "exam" && !j.kind) return false;
+        if (activeFilter === "2026-12" && (j.kind || !j.date || !j.date.startsWith("2026-12"))) return false;
+        if (activeFilter === "2027-01" && (j.kind || !j.date || !j.date.startsWith("2027-01"))) return false;
+        if (activeFilter === "always" && j.status !== "상시모집" && j.date) return false;
+        if (activeFilter === "applied" && !(j.status === "지원완료" || applicantsOf(j).length > 0)) return false;
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${j.org} ${j.region || ""} ${j.subject} ${j.note || ""} ${j.apply || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="card empty-state">해당하는 공고가 없어요.<br>상단 <b>+ 공고 추가</b>로 새 공고를 넣을 수 있어요.</div>`;
+      return;
+    }
+
+    filtered.forEach(j => {
+      const info = dDayInfo(j);
+      const card = document.createElement("article");
+      card.className = "card job-card" + (info.cls === "closed" ? " is-closed" : "");
+
+      const isConfirming = (confirmDeleteId === j.id);
+      const rawUrl = (j.url || "").trim();
+      const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+      const myName = getMyName();
+      const apps = applicantsOf(j);
+      const iAmIn = !!myName && apps.indexOf(myName) !== -1;
+
+      card.innerHTML = `
+        <div class="job-top">
+          <div class="badges">
+            ${j.kind ? `<span class="badge exam">${esc(j.kind)}</span>` : ""}
+            <span class="badge ${info.cls}">${info.text}</span>
+            ${j.region ? `<span class="badge closed">${esc(j.region)}</span>` : ""}
+          </div>
+          <span class="deadline-txt">${esc(formatDeadline(j))}</span>
+        </div>
+        <h3 class="job-title">${esc(j.org)}</h3>
+        <p class="job-subject">${esc(j.subject)}</p>
+        <div class="job-meta">
+          ${j.pay ? `<div class="meta-row"><span class="meta-lbl">수당/급여</span><span>${esc(j.pay)}</span></div>` : ""}
+          ${j.apply ? `<div class="meta-row"><span class="meta-lbl">${j.kind ? "접수기간" : "접수방법"}</span><span>${esc(j.apply)}</span></div>` : ""}
+          ${j.note ? `<div class="meta-row"><span class="meta-lbl">비고</span><span>${esc(j.note)}</span></div>` : ""}
+          ${safeUrl ? `<div class="meta-row"><span class="meta-lbl">원문 주소</span><a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: underline; word-break: break-all; user-select: text; -webkit-user-select: text;">${esc(safeUrl)}</a></div>` : ""}
+        </div>
+        ${j.kind ? "" : `<div class="applicants-row" data-app><span class="ap-lbl">지원자</span></div>`}
+        <div class="job-actions">
+          <div class="act-left">
+            <a class="btn-sm link" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1LaczbVFmnR9sHZTVX0VdZYv41JiR384Zc80ze-pXa9Y/edit">구글 시트로 보기 ↗</a>
+            <button type="button" class="btn-sm ${iAmIn ? "mine" : ""}" data-act="toggle" data-id="${esc(j.id)}">
+              ${iAmIn ? "내 지원 취소" : "내 지원 체크"}
+            </button>
+          </div>
+          <div class="act-right">
+            <button type="button" class="btn-sm" data-act="edit" data-id="${esc(j.id)}">수정</button>
+            <button type="button" class="btn-sm danger ${isConfirming ? "confirming" : ""}" data-act="delete" data-id="${esc(j.id)}">
+              ${isConfirming ? "정말 삭제?" : "삭제"}
+            </button>
+          </div>
+        </div>
+      `;
+      listEl.appendChild(card);
+
+      if (!j.kind) {
+        // 다른 사람이 쓴 이름이므로 textContent로만 그립니다 (HTML 해석 금지).
+        const row = card.querySelector("[data-app]");
+        if (row) {
+          if (apps.length === 0) {
+            const none = document.createElement("span");
+            none.className = "ap-lbl";
+            none.textContent = "아직 없음";
+            row.appendChild(none);
+          } else {
+            apps.forEach(function (n) {
+              const chip = document.createElement("span");
+              chip.className = "app-chip" + (myName && n === myName ? " me" : "");
+              chip.textContent = (myName && n === myName ? "✓ " : "") + n;
+              row.appendChild(chip);
+            });
+          }
+        }
+      }
+    });
+  }
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function render() {
+    const jobs = loadJobs();
+    renderCalendar(jobs);
+    renderList(jobs);
+  }
+
+  // Modal helpers
+  const backdrop = document.getElementById("modalBackdrop");
+  const form = document.getElementById("jobForm");
+
+  function openModal(job) {
+    confirmDeleteId = null;
+    document.getElementById("modalTitle").textContent = job ? "공고 수정" : "새 공고 추가";
+    document.getElementById("fId").value = job ? job.id : "";
+    document.getElementById("fOrg").value = job ? job.org : "";
+    document.getElementById("fRegion").value = job ? (job.region || "") : "";
+    document.getElementById("fStatus").value = job ? (job.status || "모집중") : "모집중";
+    document.getElementById("fSubject").value = job ? job.subject : "";
+    document.getElementById("fDate").value = job ? (job.date || "") : (selectedDate || "");
+    document.getElementById("fTime").value = job ? (job.time || "") : "";
+    document.getElementById("fPay").value = job ? (job.pay || "") : "";
+    document.getElementById("fApply").value = job ? (job.apply || "") : "";
+    document.getElementById("fUrl").value = job ? (job.url || "") : "";
+    document.getElementById("fNote").value = job ? (job.note || "") : "";
+    document.getElementById("fApplicants").value = job ? applicantsOf(job).join(", ") : "";
+    backdrop.classList.add("open");
+  }
+
+  function closeModal() {
+    backdrop.classList.remove("open");
+  }
+
+  document.getElementById("btnOpenAdd").addEventListener("click", () => openModal(null));
+  document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+  document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const existingId = document.getElementById("fId").value.trim();
+    const id = existingId || String(Date.now());
+    let prevKind = "";
+    if (existingId) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(PREFIX + existingId) || "null");
+        prevKind = (prev && prev.kind) || "";
+      } catch (_) {}
+    }
+    const item = {
+      id,
+      org: document.getElementById("fOrg").value.trim(),
+      region: document.getElementById("fRegion").value.trim(),
+      status: document.getElementById("fStatus").value,
+      subject: document.getElementById("fSubject").value.trim(),
+      date: document.getElementById("fDate").value.trim(),
+      time: document.getElementById("fTime").value.trim(),
+      pay: document.getElementById("fPay").value.trim(),
+      apply: document.getElementById("fApply").value.trim(),
+      url: document.getElementById("fUrl").value.trim(),
+      note: document.getElementById("fNote").value.trim(),
+      applicants: normApps(document.getElementById("fApplicants").value),
+      excluded: []
+    };
+    if (prevKind) item.kind = prevKind;
+    localStorage.setItem(PREFIX + id, JSON.stringify(item));
+    if (item.date) {
+      const [y, m] = item.date.split("-");
+      viewYear = Number(y);
+      viewMonth = Number(m);
+    }
+    closeModal();
+    render();
+  });
+
+  let pendingAfterName = null;
+
+  function renderMeBar() {
+    const me = getMyName();
+    const txt = document.getElementById("meNameText");
+    const btn = document.getElementById("btnChangeName");
+    if (txt) {
+      txt.textContent = me || "아직 없음";
+      txt.classList.toggle("empty", !me);
+    }
+    if (btn) btn.textContent = me ? "변경" : "이름 등록";
+  }
+
+  function renderSuggest() {
+    const box = document.getElementById("meSuggest");
+    if (!box) return;
+    box.innerHTML = "";
+    getRoster().forEach(function (n) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = n;
+      b.addEventListener("click", function () { saveMyName(n); });
+      box.appendChild(b);
+    });
+  }
+
+  function openNameEditor(hintText) {
+    const box = document.getElementById("meEdit");
+    if (!box) return;
+    box.hidden = false;
+    const hint = document.getElementById("meHint");
+    if (hint) {
+      hint.textContent = hintText || "";
+      hint.style.display = hintText ? "block" : "none";
+    }
+    document.getElementById("meInput").value = getMyName();
+    renderSuggest();
+    document.getElementById("meInput").focus();
+  }
+
+  function closeNameEditor() {
+    const box = document.getElementById("meEdit");
+    if (box) box.hidden = true;
+    const hint = document.getElementById("meHint");
+    if (hint) { hint.style.display = "none"; hint.textContent = ""; }
+    pendingAfterName = null;
+  }
+
+  function saveMyName(raw) {
+    const n = String(raw || "").trim();
+    if (!n) {
+      document.getElementById("meInput").focus();
+      return;
+    }
+    setMyName(n);
+    if (!myUid) {
+      ensureUid().then(function (uid) {
+        if (!uid) return;
+        try { localStorage.setItem("jc_me_" + uid, n); } catch (_) {}
+      });
+    }
+    const fn = pendingAfterName;
+    pendingAfterName = null;
+    const box = document.getElementById("meEdit");
+    if (box) box.hidden = true;
+    const hint = document.getElementById("meHint");
+    if (hint) { hint.style.display = "none"; hint.textContent = ""; }
+    renderMeBar();
+    render();
+    if (typeof fn === "function") fn();
+  }
+
+  function askMyName(fn) {
+    pendingAfterName = fn;
+    openNameEditor("이름을 먼저 알려주세요. 이름은 함께 쓰는 분들에게 같이 보입니다.");
+  }
+
+  function toggleMySupport(id) {
+    const me = getMyName();
+    if (!me) return;
+    let src = null;
+    const raw = localStorage.getItem(PREFIX + id);
+    if (raw) {
+      try { src = JSON.parse(raw); } catch (_) { src = null; }
+    }
+    if (!src) {
+      const found = loadJobs().find(function (x) { return String(x.id) === String(id); });
+      if (!found) return;
+      src = found;
+    }
+    const apps = normApps(src.applicants);
+    const excluded = normApps(src.excluded);
+    const i = apps.indexOf(me);
+    if (i === -1) {
+      apps.push(me);
+      const xi = excluded.indexOf(me);
+      if (xi !== -1) excluded.splice(xi, 1);
+    } else {
+      apps.splice(i, 1);
+      // 시트에는 내 이름이 남이 있을 수 있으니, 내가 뺐다는 표시를 따로 남긴다.
+      if (excluded.indexOf(me) === -1) excluded.push(me);
+    }
+    const item = {
+      id: String(src.id || id),
+      org: src.org || "",
+      region: src.region || "",
+      status: src.status || "",
+      subject: src.subject || "",
+      date: src.date || "",
+      time: src.time || "",
+      pay: src.pay || "",
+      apply: src.apply || "",
+      url: src.url || "",
+      note: src.note || "",
+      applicants: apps,
+      excluded: excluded
+    };
+    if (src.kind) item.kind = src.kind;
+    localStorage.setItem(PREFIX + item.id, JSON.stringify(item));
+    confirmDeleteId = null;
+    render();
+  }
+
+  document.getElementById("jobList").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    const id = btn.dataset.id;
+    let item = null;
+    const raw = localStorage.getItem(PREFIX + id);
+    if (raw) {
+      item = JSON.parse(raw);
+    } else {
+      item = loadJobs().find(x => String(x.id) === String(id));
+    }
+    if (!item) return;
+
+    if (act === "edit") {
+      openModal({ ...item, id });
+    } else if (act === "toggle") {
+      if (!getMyName()) {
+        askMyName(function () { toggleMySupport(id); });
+        return;
+      }
+      toggleMySupport(id);
+    } else if (act === "delete") {
+      if (confirmDeleteId === id) {
+        localStorage.removeItem(PREFIX + id);
+        addDeletedKey(item);
+        const delK = itemMatchKey(item);
+        sheetJobs = sheetJobs.filter(sj => itemMatchKey(sj) !== delK);
+        try {
+          localStorage.setItem(SNAP_KEY, JSON.stringify({ jobs: sheetJobs, at: snapshotAt || todayStr() }));
+        } catch (_) {}
+        confirmDeleteId = null;
+        render();
+      } else {
+        confirmDeleteId = id;
+        render();
+      }
+    }
+  });
+
+  document.getElementById("btnPrevMonth").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+    render();
+  });
+  document.getElementById("btnNextMonth").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+    render();
+  });
+  document.getElementById("btnToday").addEventListener("click", () => {
+    const t = new Date();
+    viewYear = t.getFullYear();
+    viewMonth = t.getMonth() + 1;
+    selectedDate = null;
+    render();
+  });
+  document.getElementById("btnClearDate").addEventListener("click", () => {
+    selectedDate = null;
+    render();
+  });
+
+  document.getElementById("filterTabs").addEventListener("click", (e) => {
+    const tab = e.target.closest(".tab");
+    if (!tab) return;
+    selectedDate = null;
+    activeFilter = tab.dataset.filter;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+    render();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    searchQuery = e.target.value.trim();
+    render();
+  });
+
+  async function syncFromSheet(showProgress) {
+    const btn = document.getElementById("btnSyncSheet");
+    if (showProgress && btn) {
+      btn.disabled = true;
+      btn.textContent = "동기화 중...";
+    }
+    try {
+      const res = await fetch("api/sync");
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.jobs) && data.jobs.length) {
+          sheetJobs = data.jobs;
+          saveSnapshot(data.jobs);
+        }
+        if (data.sync_status) {
+          syncStatus = data.sync_status;
+        }
+        updateSyncSubtitle();
+        render();
+      }
+    } catch (_) {
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "🔄 시트 동기화";
+      }
+    }
+  }
+
+  const syncBtn = document.getElementById("btnSyncSheet");
+  if (syncBtn) {
+    syncBtn.addEventListener("click", () => syncFromSheet(true));
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncFromSheet(false);
+    }
+  });
+
+  const btnChangeName = document.getElementById("btnChangeName");
+  if (btnChangeName) btnChangeName.addEventListener("click", () => openNameEditor(""));
+  const btnSaveName = document.getElementById("btnSaveName");
+  if (btnSaveName) btnSaveName.addEventListener("click", () => saveMyName(document.getElementById("meInput").value));
+  const btnCancelName = document.getElementById("btnCancelName");
+  if (btnCancelName) btnCancelName.addEventListener("click", closeNameEditor);
+  const meInputEl = document.getElementById("meInput");
+  if (meInputEl) {
+    meInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveMyName(e.target.value);
+      }
+    });
+  }
+
+  renderMeBar();
+  updateSyncSubtitle();
+  render();
+  restoreMyName();
+})();
+</script>
+</body>
+</html>

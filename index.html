@@ -986,18 +986,13 @@
     }
   }
 
-  function updateSyncSubtitle(customText) {
+  function updateSyncSubtitle(count) {
     const el = document.getElementById("syncSubtitle");
     if (!el) return;
-    if (customText) {
-      el.textContent = customText;
-      return;
-    }
-    if (sheetJobs.length > 0) {
-      el.textContent = `컴퓨터 · AI · 전산회계 강사 모집 · 공고 ${sheetJobs.length}건`;
-    } else {
-      el.textContent = "컴퓨터 · AI · 전산회계 강사 모집";
-    }
+    const n = Number(count) || 0;
+    el.textContent = n > 0
+      ? `컴퓨터 · AI · 전산회계 강사 모집 · 공고 ${n}건`
+      : "컴퓨터 · AI · 전산회계 강사 모집";
   }
 
   function todayStr() {
@@ -1026,12 +1021,13 @@
       }
     }
 
-    const byUrl = new Map();
-    const byKey = new Map();
+    // 같은 주소·같은 기관+과목을 쓰는 항목이 여럿일 수 있으므로(같은 링크를 쓰는 시험 회차 등)
+    // 저장된 항목은 한 번만 짝지어 쓰도록 큐로 둔다.
+    const queues = new Map();
     localItems.forEach(item => {
-      const u = normUrl(item.url);
-      if (u) byUrl.set(u, item);
-      byKey.set(`${(item.org || "").trim()}::${(item.subject || "").trim()}`, item);
+      const qk = itemMatchKey(item);
+      if (!queues.has(qk)) queues.set(qk, []);
+      queues.get(qk).push(item);
     });
 
     const merged = [];
@@ -1040,15 +1036,17 @@
 
     sheetJobs.forEach(sj => {
       if (deletedSet.has(itemMatchKey(sj))) return;
-      const u = normUrl(sj.url);
-      const k = `${(sj.org || "").trim()}::${(sj.subject || "").trim()}`;
-      const match = (u && byUrl.get(u)) || byKey.get(k);
+      const q = queues.get(itemMatchKey(sj));
+      const match = (q && q.length) ? q.shift() : null;
       if (match) {
         usedLocalIds.add(match.id);
+        // 앱에서 고쳐 저장한 값이 있으면 그 값이 이긴다 — 처음 목록·시트 사본이 덮어쓰지 않는다.
         merged.push({
           ...sj,
+          ...match,
           id: match.id,
-          status: match.status === "지원완료" ? "지원완료" : (sj.status || match.status),
+          kind: match.kind || sj.kind || "",
+          status: (match.status === "지원완료" || sj.status === "지원완료") ? "지원완료" : (match.status || sj.status || ""),
           applicants: unionApps(sj.applicants, match.applicants),
           excluded: normApps(match.excluded)
         });
@@ -1278,6 +1276,7 @@
 
   function render() {
     const jobs = loadJobs();
+    updateSyncSubtitle(jobs.length);
     renderCalendar(jobs);
     renderList(jobs);
   }
@@ -1349,6 +1348,21 @@
       viewMonth = Number(m);
     }
     closeModal();
+    // 날짜를 골라 둔 상태이거나 지금 고른 필터에 걸리지 않는 값으로 고쳐도,
+    // 저장한 항목이 목록에서 사라져 보이지 않는 일이 없게 한다.
+    selectedDate = null;
+    if (activeFilter !== "all") {
+      const hidden =
+        (activeFilter === "exam" && !item.kind) ||
+        (activeFilter === "2026-12" && (item.kind || !item.date || !item.date.startsWith("2026-12"))) ||
+        (activeFilter === "2027-01" && (item.kind || !item.date || !item.date.startsWith("2027-01"))) ||
+        (activeFilter === "always" && item.status !== "상시모집" && item.date) ||
+        (activeFilter === "applied" && !(item.status === "지원완료" || item.applicants.length > 0));
+      if (hidden) {
+        activeFilter = "all";
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.filter === "all"));
+      }
+    }
     render();
   });
 
@@ -1574,7 +1588,6 @@
   }
 
   renderMeBar();
-  updateSyncSubtitle();
   render();
   restoreMyName();
 })();

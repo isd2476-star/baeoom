@@ -643,49 +643,6 @@
     cursor: pointer;
   }
 
-  /* Notice Banner */
-  .notice-banner {
-    background: var(--accent-soft);
-    border: 1px solid rgba(34, 84, 229, 0.22);
-    border-radius: 14px;
-    padding: 11px 13px;
-    margin-bottom: 14px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .notice-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-  .notice-link-btn {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--accent);
-    text-decoration: none;
-    background: var(--surface);
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(34, 84, 229, 0.25);
-  }
-  .notice-url {
-    margin-top: 6px;
-    padding: 6px 9px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font-size: 11.5px;
-    color: var(--muted);
-    word-break: break-all;
-    user-select: all;
-    -webkit-user-select: all;
-  }
 </style>
 </head>
 <body>
@@ -696,8 +653,6 @@
       <p id="syncSubtitle">컴퓨터 · AI · 전산회계 강사 모집</p>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-      <button type="button" class="btn-sm" id="btnSyncSheet" title="구글 시트에서 최신 공고 불러오기">🔄 시트 동기화</button>
-      <a class="btn-sm link" href="prompt:구인 달력 미니앱에서 변경한 내용을 구글 시트에도 반영해 주세요.">시트에 반영 ↗</a>
       <button class="btn-add" id="btnOpenAdd">+ 공고 추가</button>
     </div>
   </header>
@@ -714,15 +669,6 @@
       <div class="me-suggest" id="meSuggest"></div>
     </div>
     <div class="me-hint" id="meHint" style="display:none;"></div>
-  </section>
-
-  <section class="notice-banner" aria-label="공동 편집 공지">
-    <div class="notice-head">
-      <span>📢 구글 시트 공동 편집 안내</span>
-      <a class="notice-link-btn" href="https://docs.google.com/spreadsheets/d/1LaczbVFmnR9sHZTVX0VdZYv41JiR384Zc80ze-pXa9Y/edit">구글 시트 열기 ↗</a>
-    </div>
-    <div>초대된 분(pook1226 · wjddbsdn82)은 아래 시트 주소에서도 직접 추가·수정할 수 있어요.</div>
-    <div class="notice-url">https://docs.google.com/spreadsheets/d/1LaczbVFmnR9sHZTVX0VdZYv41JiR384Zc80ze-pXa9Y/edit</div>
   </section>
 
   <div class="main-grid">
@@ -875,12 +821,11 @@
   let searchQuery = "";
   let confirmDeleteId = null;
   let sheetJobs = (window.initialData && Array.isArray(window.initialData.jobs)) ? window.initialData.jobs : [];
-  let syncStatus = (window.initialData && window.initialData.sync_status) ? window.initialData.sync_status : "";
   let snapshotAt = "";
 
   const ME_KEY = "jc_me";           // 이 기기에서 고른 내 이름 (sessionStorage)
   const ROSTER_KEY = "js_roster";   // 함께 쓰는 사람들 이름 목록 (localStorage · 모두 공유)
-  const SNAP_KEY = "jc_sheet_snapshot"; // 마지막으로 불러온 시트 공고 목록 (localStorage · 모두 공유)
+  const SNAP_KEY = "jc_sheet_snapshot"; // 마지막으로 저장한 공고 목록 (localStorage · 모두 공유, 키 이름은 옛 값과의 호환을 위해 유지)
   const DEL_KEY = "jc_deleted";     // 미니앱에서 삭제한 공고 키 목록 (localStorage · 모두 공유)
 
   function itemMatchKey(it) {
@@ -922,7 +867,7 @@
   }
 
   function saveSnapshot(jobs) {
-    // 시트 목록이 바뀰을 때만 저장합니다 (저장되면 열려 있는 화면이 한 번 새로고칩니다).
+    // 공고 목록이 바뀔 때만 저장합니다 (저장되면 열려 있는 화면이 한 번 새로고칩니다).
     try {
       if (!Array.isArray(jobs) || jobs.length === 0) return;
       const prevRaw = localStorage.getItem(SNAP_KEY);
@@ -1048,14 +993,8 @@
       el.textContent = customText;
       return;
     }
-    if (syncStatus === "needs_consent") {
-      if (sheetJobs.length > 0) {
-        el.textContent = `마지막으로 불러온 시트 목록 ${sheetJobs.length}건` + (snapshotAt ? ` (${snapshotAt} 기준)` : "");
-      } else {
-        el.textContent = "구글 드라이브 연결 동의 후 시트와 자동 연동됩니다";
-      }
-    } else if (sheetJobs.length > 0) {
-      el.textContent = `구글 시트 연동 · ${sheetJobs.length}건 불러옴`;
+    if (sheetJobs.length > 0) {
+      el.textContent = `컴퓨터 · AI · 전산회계 강사 모집 · 공고 ${sheetJobs.length}건`;
     } else {
       el.textContent = "컴퓨터 · AI · 전산회계 강사 모집";
     }
@@ -1290,7 +1229,9 @@
         ${j.kind ? "" : `<div class="applicants-row" data-app><span class="ap-lbl">지원자</span></div>`}
         <div class="job-actions">
           <div class="act-left">
-            <a class="btn-sm link" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1LaczbVFmnR9sHZTVX0VdZYv41JiR384Zc80ze-pXa9Y/edit">구글 시트로 보기 ↗</a>
+            ${safeUrl
+              ? `<a class="btn-sm link" target="_blank" rel="noopener" href="${esc(safeUrl)}">원문주소 보기 ↗</a>`
+              : `<button type="button" class="btn-sm" disabled title="원문 주소가 없습니다">원문주소 보기</button>`}
             <button type="button" class="btn-sm ${iAmIn ? "mine" : ""}" data-act="toggle" data-id="${esc(j.id)}">
               ${iAmIn ? "내 지원 취소" : "내 지원 체크"}
             </button>
@@ -1510,7 +1451,7 @@
       if (xi !== -1) excluded.splice(xi, 1);
     } else {
       apps.splice(i, 1);
-      // 시트에는 내 이름이 남이 있을 수 있으니, 내가 뺐다는 표시를 따로 남긴다.
+      // 공고 원본에 내 이름이 남아 있을 수 있으니, 내가 뺐다는 표시를 따로 남긴다.
       if (excluded.indexOf(me) === -1) excluded.push(me);
     }
     const item = {
@@ -1610,43 +1551,9 @@
     render();
   });
 
-  async function syncFromSheet(showProgress) {
-    const btn = document.getElementById("btnSyncSheet");
-    if (showProgress && btn) {
-      btn.disabled = true;
-      btn.textContent = "동기화 중...";
-    }
-    try {
-      const res = await fetch("api/sync");
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.jobs) && data.jobs.length) {
-          sheetJobs = data.jobs;
-          saveSnapshot(data.jobs);
-        }
-        if (data.sync_status) {
-          syncStatus = data.sync_status;
-        }
-        updateSyncSubtitle();
-        render();
-      }
-    } catch (_) {
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "🔄 시트 동기화";
-      }
-    }
-  }
-
-  const syncBtn = document.getElementById("btnSyncSheet");
-  if (syncBtn) {
-    syncBtn.addEventListener("click", () => syncFromSheet(true));
-  }
-
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      syncFromSheet(false);
+      render();
     }
   });
 

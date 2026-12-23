@@ -1008,6 +1008,7 @@
   }
 
   function loadJobs() {
+    const deletedSet = new Set(getDeletedKeys());
     const localItems = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1015,7 +1016,9 @@
         try {
           const obj = JSON.parse(localStorage.getItem(k));
           if (obj && obj.org) {
-            localItems.push({ ...obj, id: obj.id || k.slice(PREFIX.length), applicants: normApps(obj.applicants), excluded: normApps(obj.excluded) });
+            const li = { ...obj, id: obj.id || k.slice(PREFIX.length), applicants: normApps(obj.applicants), excluded: normApps(obj.excluded) };
+            // 미니앱에서 삭제된 항목은 이 브라우저에 옛 job_* 값이 남아 있어도 다시 보여 주지 않는다.
+            if (!deletedSet.has(itemMatchKey(li))) localItems.push(li);
           }
         } catch (_) {}
       }
@@ -1032,7 +1035,6 @@
 
     const merged = [];
     const usedLocalIds = new Set();
-    const deletedSet = new Set(getDeletedKeys());
 
     sheetJobs.forEach(sj => {
       if (deletedSet.has(itemMatchKey(sj))) return;
